@@ -127,12 +127,26 @@ public class Board {
         System.out.println();
     }
 
-    /**
-     * Placeholder for check detection. Returns false in Phase 1.
-     * 
-     * @param color the color to test. @return false (not yet implemented).
-     */
-    public boolean isCheck(Color color) {
+     // Replaced the old isCheck and isCheckmate placeholders with this block for testing. 
+
+    public boolean isInCheck(Color color) {
+        Position kingPos = findKing(color);
+        if (kingPos == null) return false;
+
+        Color opponent = (color == Color.WHITE) ? Color.BLACK : Color.WHITE;
+        for (int r = 0; r < 8; r++) {
+            for (int c = 0; c < 8; c++) {
+                Piece p = squares[r][c];
+                if (p != null && p.getColor() == opponent) {
+                    for (Position attack : p.possibleMoves(this)) {
+                        if (attack.getRow() == kingPos.getRow() &&
+                            attack.getCol() == kingPos.getCol()) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
         return false;
     }
 
