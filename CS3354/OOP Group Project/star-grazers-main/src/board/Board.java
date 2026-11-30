@@ -155,16 +155,7 @@ public class Board {
         }
         return false;
     }
-
-    /**
-     * Placeholder for checkmate detection. Returns false in Phase 1.
-     * 
-     * @param color the color to test. @return false (not yet implemented).
-     */
-    public boolean isCheckmate(Color color) {
-        return false;
-    }
-        private Position findKing(Color color) {
+    private Position findKing(Color color) {
         for (int r = 0; r < 8; r++) {
             for (int c = 0; c < 8; c++) {
                 Piece p = squares[r][c];
@@ -175,4 +166,66 @@ public class Board {
         }
         return null;
     }
+
+    /**
+     * Placeholder for checkmate detection. Returns false in Phase 1.
+     * 
+     * @param color the color to test. @return false (not yet implemented).
+     */
+        /**
+     * Returns true if the given color is in checkmate.
+     */
+    public boolean isCheckmate(Color color) {
+        return isCheck(color) && !hasAnyLegalMove(color);
+    }
+        
+    /**
+     * Returns true if the color has at least one legal move
+     * that does not leave its own king in check.
+     */
+    private boolean hasAnyLegalMove(Color color) {
+        for (int r = 0; r < 8; r++) {
+            for (int c = 0; c < 8; c++) {
+                Piece p = squares[r][c];
+                if (p != null && p.getColor() == color) {
+                    for (Position to : p.possibleMoves(this)) {
+                        if (isLegalMove(p.getPosition(), to, color)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Returns true only if the move is in possibleMoves AND does not leave
+     * the moving side's king in check.
+     */
+    public boolean isLegalMove(Position from, Position to, Color color) {
+        Piece piece = getPiece(from);
+        if (piece == null || piece.getColor() != color) return false;
+
+        boolean possible = false;
+        for (Position p : piece.possibleMoves(this)) {
+            if (p.getRow() == to.getRow() && p.getCol() == to.getCol()) {
+                possible = true;
+                break;
+            }
+        }
+        if (!possible) return false;
+
+        // Simulate the move
+        Piece captured = getPiece(to);
+        movePiece(from, to);
+        boolean safe = !isCheck(color);
+        // Undo
+        movePiece(to, from);
+        if (captured != null) {
+            restorePiece(to, captured);
+        }
+        return safe;
+    }
+        
 }
