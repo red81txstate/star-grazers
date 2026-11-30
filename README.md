@@ -1,8 +1,8 @@
-Chess Game – Phase 2 (GUI)
+Chess Game 
 
 CS 3354.004 Group Project
 Repository: [star-grazers](https://github.com/red81txstate/star-grazers)  
-Branch: phase2-gui
+Branch: Dev
 
 Overview
 Phase 2 adds a Swing GUI on top of the Phase 1 console chess model.  
