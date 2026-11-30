@@ -13,7 +13,6 @@ public class HistoryPanel extends JPanel {
 
     private Game game;
     private JTextArea historyText;
-    private ChessBoardPanel boardPanel;
 
     /**
      * Constructs a HistoryPanel to display the history of moves in the game.
@@ -23,7 +22,6 @@ public class HistoryPanel extends JPanel {
     public HistoryPanel(Game game, ChessBoardPanel boardPanel) {
 
         this.game = game;
-        this.boardPanel = boardPanel;
 
         setLayout(new BorderLayout());
 
