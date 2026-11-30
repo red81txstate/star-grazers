@@ -1,13 +1,15 @@
-
 package gui;
 
 import javax.swing.JButton;
 import javax.swing.JFrame;
+import board.Board;
 
 import java.awt.BorderLayout;
 import board.Board;
 
 public class ChessGUI extends JFrame {
+    private final Board board = new Board();
+    private final ChessBoardPanel boardPanel = new ChessBoardPanel();
 
     /**
      * Constructs the main Chess GUI window.
@@ -18,27 +20,14 @@ public class ChessGUI extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
-        Board board = new Board();
         board.initialize();
-
-        ChessBoardPanel boardPanel = new ChessBoardPanel(board);
-
-        HistoryPanel historyPanel = new HistoryPanel(boardPanel.getGame(), boardPanel);
-
-        boardPanel.setHistoryPanel(historyPanel);
-
-        add(boardPanel, BorderLayout.CENTER);
-        add(historyPanel, BorderLayout.EAST);
-
-        JButton settingsButton = new JButton("Settings");
-
-        settingsButton.addActionListener(e -> {
-            new SettingsWindow(this, boardPanel);
-        });
-
-        add(settingsButton, BorderLayout.SOUTH);
+        add(boardPanel);
+        boardPanel.refresh(board);
 
         setVisible(true);
     }
 
+    public static void main(String[] args) {
+        new ChessGUI();
+    }
 }
