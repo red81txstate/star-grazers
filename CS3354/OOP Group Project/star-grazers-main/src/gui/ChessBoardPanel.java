@@ -27,6 +27,7 @@ public class ChessBoardPanel extends JPanel {
     private String boardSize = "Medium";
     private Game game = new Game();
     private HistoryPanel historyPanel;
+    private JLabel statusLabel;
 
     public ChessBoardPanel(Board board) {
         this.board = board;
@@ -99,6 +100,20 @@ public class ChessBoardPanel extends JPanel {
         }
     }
 
+
+    public void setStatusLabel(JLabel label) {
+        this.statusLabel = label;
+    }
+
+    private void updateStatus() {
+        if (statusLabel == null) return;
+            String text = (currentTurn == utils.Color.WHITE) ? "White to move" : "Black to move";
+        if (!gameOver && board.isCheck(currentTurn)) {
+            text += " – CHECK!";
+        }
+    statusLabel.setText(text);
+    }
+
     private void selectSquare(int row, int col) {
         if (gameOver) {
             return;
@@ -128,8 +143,6 @@ public class ChessBoardPanel extends JPanel {
                 return;
             }
             if (!board.isLegalMove(from, to, currentTurn)) {
-                System.out.println("Rejected: " + from.getRow() + "," + from.getCol()
-                    + " -> " + to.getRow() + "," + to.getCol());
                 JOptionPane.showMessageDialog(this,
                     "Illegal move (or would leave your king in check).",
                     "Invalid Move", JOptionPane.WARNING_MESSAGE);
@@ -160,6 +173,9 @@ public class ChessBoardPanel extends JPanel {
 
             // Phase 3 win condition: checkmate (AFTER the move and turn switch)
             utils.Color opponent = currentTurn;
+
+            updateStatus();
+
             if (board.isCheckmate(opponent)) {
                 String winner = (opponent == utils.Color.WHITE) ? "Black" : "White";
                 JOptionPane.showMessageDialog(this,
