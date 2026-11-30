@@ -35,11 +35,12 @@ public class Pawn extends Piece {
         int startingRow;
 
         if (getColor() == Color.WHITE) {
-            direction = -1;
-            startingRow = 6;
-        } else {
-            direction = 1;
+            direction = 1;      // white moves toward higher rows
             startingRow = 1;
+        } 
+        else {
+            direction = -1;     // black moves toward lower rows
+            startingRow = 6;
         }
 
         // Check one square forward.

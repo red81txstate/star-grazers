@@ -1,17 +1,15 @@
 package gui;
 
-import javax.swing.*;
-import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import board.Board;
+import game.Game;
+import game.Move;
 import pieces.Piece;
 import utils.Position;
 
+import javax.swing.*;
+import java.awt.*;
+
 public class ChessBoardPanel extends JPanel {
-    private final JLabel[][] labels = new JLabel[8][8];
-    private Board currentBoard;
-    private Position selected = null;
 
     private Board board;
     private JLabel[][] squares = new JLabel[8][8];
@@ -23,37 +21,98 @@ public class ChessBoardPanel extends JPanel {
     private boolean gameOver = false;
     private Color whitePieceColor = Color.WHITE;
     private Color blackPieceColor = Color.BLACK;
+    private utils.Color currentTurn = utils.Color.WHITE;
     private String boardStyle = "Classic Brown";
     private String pieceStyle = "Default";
     private String boardSize = "Medium";
     private Game game = new Game();
     private HistoryPanel historyPanel;
+    private JLabel statusLabel;
 
     public ChessBoardPanel(Board board) {
         this.board = board;
 
         setLayout(new GridLayout(8, 8));
-        Color light = new Color(240, 217, 181);
-        Color dark = new Color(181, 136, 99);
 
-        for (int displayRow = 7; displayRow >= 0; displayRow--) {
+        for (int row = 0; row < 8; row++) {
             for (int col = 0; col < 8; col++) {
-                JPanel square = new JPanel(new BorderLayout());
-                square.setBackground((displayRow + col) % 2 == 0 ? light : dark);
 
-                JLabel label = new JLabel("", SwingConstants.CENTER);
-                label.setFont(new Font("SansSerif", Font.PLAIN, 36));
-                square.add(label);
-                labels[displayRow][col] = label;
+                JLabel square = new JLabel("", SwingConstants.CENTER);
 
-                final int r = displayRow;
+                square.setOpaque(true);
+                square.setBackground((row + col) % 2 == 0 ? dark : light);
+
+                square.setFont(new Font("SansSerif", Font.PLAIN, 65));
+
+                squares[row][col] = square;
+
+                final int r = row;
                 final int c = col;
-                square.addMouseListener(new MouseAdapter() {
+
+                square.addMouseListener(new java.awt.event.MouseAdapter() {
                     @Override
-                    public void mouseClicked(MouseEvent e) {
-                        handleClick(new Position(r, c));
+                    public void mousePressed(java.awt.event.MouseEvent e) {
+                        System.out.println("Mouse button: " + e.getButton());
+                        selectSquare(r, c);
                     }
                 });
+
+                add(square);
+            }
+        }
+
+        refreshBoard();
+    }
+
+    /**
+     * Refreshes the display of the chess board.
+     */
+    public void refreshBoard() {
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+
+                // Set square color
+                if (row == selectedRow && col == selectedCol) {
+                    squares[row][col].setBackground(highlight);
+                } else {
+                    squares[row][col].setBackground(
+                            (row + col) % 2 == 0 ? dark : light);
+                }
+
+                // Get piece
+                Piece piece = board.getPiece(
+                        new Position(7 - row, col));
+
+                if (piece == null) {
+                    squares[row][col].setText("");
+                } else {
+                    squares[row][col].setText(
+                            getUnicodePiece(piece.getSymbol()));
+
+                    // Set piece color
+                    if (piece.getSymbol().startsWith("w")) {
+                        squares[row][col].setForeground(whitePieceColor);
+                    } else {
+                        squares[row][col].setForeground(blackPieceColor);
+                    }
+                }
+            }
+        }
+    }
+
+
+    public void setStatusLabel(JLabel label) {
+        this.statusLabel = label;
+    }
+
+    private void updateStatus() {
+        if (statusLabel == null) return;
+            String text = (currentTurn == utils.Color.WHITE) ? "White to move" : "Black to move";
+        if (!gameOver && board.isCheck(currentTurn)) {
+            text += " – CHECK!";
+        }
+    statusLabel.setText(text);
+    }
 
     private void selectSquare(int row, int col) {
         if (gameOver) {
@@ -70,13 +129,30 @@ public class ChessBoardPanel extends JPanel {
                 selectedCol = col;
             }
 
-        } else {
+        } 
+        else { // Second click: attempt to move the selected piece
 
             Position from = new Position(7 - selectedRow, selectedCol);
             Position to = new Position(7 - row, col);
 
-            Piece capturedPiece = board.getPiece(to);
+            // === NEW PHASE 3 CHECKS ===
+            Piece moving = board.getPiece(from);
+            if (moving == null || moving.getColor() != currentTurn) {
+                selectedRow = selectedCol = -1;
+                refreshBoard();
+                return;
+            }
+            if (!board.isLegalMove(from, to, currentTurn)) {
+                JOptionPane.showMessageDialog(this,
+                    "Illegal move (or would leave your king in check).",
+                    "Invalid Move", JOptionPane.WARNING_MESSAGE);
+                selectedRow = selectedCol = -1;
+                refreshBoard();
+                return;
+            }
+            // === END NEW CHECKS ===
 
+            Piece capturedPiece = board.getPiece(to);
             Piece movedPiece = board.getPiece(from);
 
             Move move = new Move(
@@ -87,32 +163,28 @@ public class ChessBoardPanel extends JPanel {
 
             game.addMove(move);
 
-            // Check whether a King is being captured
-            if (capturedPiece != null &&
-                    capturedPiece.getSymbol().endsWith("K")) {
-
-                Piece movingPiece = board.getPiece(from);
-                String winner = movingPiece.getColor().toString();
-                JOptionPane.showMessageDialog(
-                        this,
-                        winner + " wins!",
-                        "Game Over",
-                        JOptionPane.INFORMATION_MESSAGE);
-
-                board.movePiece(from, to);
-
-                selectedRow = -1;
-                selectedCol = -1;
-                gameOver = true;
-                refreshBoard();
-
-                return;
-            }
-
             board.movePiece(from, to);
+
+            // Switch turns
+            currentTurn = (currentTurn == utils.Color.WHITE) ? utils.Color.BLACK : utils.Color.WHITE;
 
             selectedRow = -1;
             selectedCol = -1;
+
+            // Phase 3 win condition: checkmate (AFTER the move and turn switch)
+            utils.Color opponent = currentTurn;
+
+            updateStatus();
+
+            if (board.isCheckmate(opponent)) {
+                String winner = (opponent == utils.Color.WHITE) ? "Black" : "White";
+                JOptionPane.showMessageDialog(this,
+                    winner + " wins by checkmate!",
+                    "Game Over",
+                    JOptionPane.INFORMATION_MESSAGE);
+                gameOver = true;
+                return;
+            }
         }
 
         refreshBoard();
@@ -246,43 +318,44 @@ public class ChessBoardPanel extends JPanel {
     public String getBoardStyle() {
         return boardStyle;
     }
-
-    public void refresh(Board board) {
-        this.currentBoard = board;
-        for (int row = 0; row < 8; row++) {
-            for (int col = 0; col < 8; col++) {
-                Piece p = board.getPiece(new Position(row, col));
-                labels[row][col].setText(p != null ? p.getSymbol() : "");
-            }
-        }
+    /**
+     * Retrieves the style of the chess pieces.
+     * @return the piece style.
+     */
+    public String getPieceStyle() {
+        return pieceStyle;
     }
 
-        private void handleClick(Position clicked) {
-        if (selected == null) {
-            Piece p = currentBoard.getPiece(clicked);
-            if (p != null) {
-                selected = clicked;
-                System.out.println("Selected: " + clicked.toAlgebraic());
-            }
-        } else {
-            Piece target = currentBoard.getPiece(clicked);
-            Piece moving = currentBoard.getPiece(selected);
-
-            // Do the move (overwrites = capture)
-            currentBoard.movePiece(selected, clicked);
-
-            // Check if we captured a King
-            if (target != null && target.getSymbol().toLowerCase().contains("k")) {
-                String winner = moving.getColor().toString();
-                javax.swing.JOptionPane.showMessageDialog(this,
-                    winner + " wins by capturing the King!",
-                    "Game Over",
-                    javax.swing.JOptionPane.INFORMATION_MESSAGE);
-                System.exit(0);
-            }
-
-            selected = null;
-            refresh(currentBoard);
-            System.out.println("Moved to: " + clicked.toAlgebraic());
-        }
+    /**
+     * Retrieves the size of the chess board.
+     * @return the board size.
+     */
+    public String getBoardSize() {
+        return boardSize;
     }
+
+    /**
+     * Sets the size of the chess board.
+     * @param size the size to set.
+     */
+    public void setBoardSize(String size) {
+        boardSize = size;
+    }
+
+    /**
+     * Sets the HistoryPanel associated with this ChessBoardPanel.
+     * @param historyPanel the HistoryPanel to set.
+     */
+    public void setHistoryPanel(HistoryPanel historyPanel) {
+        this.historyPanel = historyPanel;
+    }
+
+    /**
+     * Retrieves the Game instance associated with this ChessBoardPanel.
+     * @return the Game instance.
+     */
+    public Game getGame() {
+        return game;
+    }
+
+}

@@ -1,6 +1,5 @@
 
 package game;
-import java.util.ArrayList;
 import pieces.Piece;
 import utils.Position;
 
