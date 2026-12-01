@@ -1,10 +1,21 @@
 Chess Game 
-
-CS 3354.004 Group Project
+Developers: Robert Smith and Adrian Martinez
+CS 3354.004 Group Project - Dr. Dayuan Chen
 Repository: [star-grazers](https://github.com/red81txstate/star-grazers)  
-Branch: Dev
+Branch: Main
 
 Overview
+
+## Phase 3 - The chess game now enforces the full rules of chess in the GUI.
+
+### Features
+- Only legal moves are allowed (piece movement rules + the move must not leave your own king in check).
+- Illegal moves are rejected with a dialog; the board does not change.
+- Check is indicated in the status bar at the bottom of the window (“– CHECK!”).
+- The game ends on checkmate (not on capturing the king). A dialog announces the winner.
+- Move history panel and Undo are available.
+- Board and piece color settings can be changed via the Settings button.
+
 Phase 2 adds a Swing GUI on top of the Phase 1 console chess model.  
 Players can click pieces to move them, capture opponent pieces, and win by capturing the King.  
 Movement validation is intentionally not required (per assignment).
