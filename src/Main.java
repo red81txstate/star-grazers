@@ -1,6 +1,4 @@
-import game.Game;
 import gui.ChessGUI;
-import board.Board;
 
 // Entry point for the console chess application.
 public class Main {

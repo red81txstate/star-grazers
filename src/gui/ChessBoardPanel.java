@@ -1,4 +1,3 @@
-
 package gui;
 
 import board.Board;
@@ -22,11 +21,13 @@ public class ChessBoardPanel extends JPanel {
     private boolean gameOver = false;
     private Color whitePieceColor = Color.WHITE;
     private Color blackPieceColor = Color.BLACK;
+    private utils.Color currentTurn = utils.Color.WHITE;
     private String boardStyle = "Classic Brown";
     private String pieceStyle = "Default";
     private String boardSize = "Medium";
     private Game game = new Game();
     private HistoryPanel historyPanel;
+    private JLabel statusLabel;
 
     public ChessBoardPanel(Board board) {
         this.board = board;
@@ -99,6 +100,20 @@ public class ChessBoardPanel extends JPanel {
         }
     }
 
+
+    public void setStatusLabel(JLabel label) {
+        this.statusLabel = label;
+    }
+
+    private void updateStatus() {
+        if (statusLabel == null) return;
+            String text = (currentTurn == utils.Color.WHITE) ? "White to move" : "Black to move";
+        if (!gameOver && board.isCheck(currentTurn)) {
+            text += " – CHECK!";
+        }
+    statusLabel.setText(text);
+    }
+
     private void selectSquare(int row, int col) {
         if (gameOver) {
             return;
@@ -114,13 +129,30 @@ public class ChessBoardPanel extends JPanel {
                 selectedCol = col;
             }
 
-        } else {
+        } 
+        else { // Second click: attempt to move the selected piece
 
             Position from = new Position(7 - selectedRow, selectedCol);
             Position to = new Position(7 - row, col);
 
-            Piece capturedPiece = board.getPiece(to);
+            // === NEW PHASE 3 CHECKS ===
+            Piece moving = board.getPiece(from);
+            if (moving == null || moving.getColor() != currentTurn) {
+                selectedRow = selectedCol = -1;
+                refreshBoard();
+                return;
+            }
+            if (!board.isLegalMove(from, to, currentTurn)) {
+                JOptionPane.showMessageDialog(this,
+                    "Illegal move (or would leave your king in check).",
+                    "Invalid Move", JOptionPane.WARNING_MESSAGE);
+                selectedRow = selectedCol = -1;
+                refreshBoard();
+                return;
+            }
+            // === END NEW CHECKS ===
 
+            Piece capturedPiece = board.getPiece(to);
             Piece movedPiece = board.getPiece(from);
 
             Move move = new Move(
@@ -131,32 +163,28 @@ public class ChessBoardPanel extends JPanel {
 
             game.addMove(move);
 
-            // Check whether a King is being captured
-            if (capturedPiece != null &&
-                    capturedPiece.getSymbol().endsWith("K")) {
-
-                Piece movingPiece = board.getPiece(from);
-                String winner = movingPiece.getColor().toString();
-                JOptionPane.showMessageDialog(
-                        this,
-                        winner + " wins!",
-                        "Game Over",
-                        JOptionPane.INFORMATION_MESSAGE);
-
-                board.movePiece(from, to);
-
-                selectedRow = -1;
-                selectedCol = -1;
-                gameOver = true;
-                refreshBoard();
-
-                return;
-            }
-
             board.movePiece(from, to);
+
+            // Switch turns
+            currentTurn = (currentTurn == utils.Color.WHITE) ? utils.Color.BLACK : utils.Color.WHITE;
 
             selectedRow = -1;
             selectedCol = -1;
+
+            // Phase 3 win condition: checkmate (AFTER the move and turn switch)
+            utils.Color opponent = currentTurn;
+
+            updateStatus();
+
+            if (board.isCheckmate(opponent)) {
+                String winner = (opponent == utils.Color.WHITE) ? "Black" : "White";
+                JOptionPane.showMessageDialog(this,
+                    winner + " wins by checkmate!",
+                    "Game Over",
+                    JOptionPane.INFORMATION_MESSAGE);
+                gameOver = true;
+                return;
+            }
         }
 
         refreshBoard();
@@ -290,7 +318,6 @@ public class ChessBoardPanel extends JPanel {
     public String getBoardStyle() {
         return boardStyle;
     }
-
     /**
      * Retrieves the style of the chess pieces.
      * @return the piece style.
