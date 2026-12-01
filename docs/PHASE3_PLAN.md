@@ -1,7 +1,7 @@
 # Phase 3 Plan – Rules Enforcement
 
 ## Goal
-Enforce the full rules of chess in the GUI: legal-move validation, check, and checkmate.
+Enforce the basic rules of chess in the GUI: legal-move validation, check, and checkmate.
 
 ## Features delivered
 - `Board.isCheck(Color)` – detects if a king is under attack

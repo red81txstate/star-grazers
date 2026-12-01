@@ -36,3 +36,23 @@ Used: new possibleMoves() method for all Pieces subclasses
 
 Asked: to create isValid() Position method
 Used: isValid() method and logic
+
+### Phase 3 – Backend and GUI Integration
+Date: November 30, 2026
+Requirements and Implementation Guidance
+- Used AI to review and clarify Phase 3 submission requirements.
+- Discussed the integration requirements between the backend chess logic and Java Swing GUI.
+- Used AI to identify the required gameplay functionality, including legal moves, captures, alternating turns, check detection, checkmate detection, and king safety.
+- Discussed optional chess rules and how to document known limitations.
+Git and Version Control Assistance
+- Used AI to understand how to synchronize the local main branch with the remote GitHub repository.
+- Received guidance on merging the updated main branch into the adrian-work feature branch without losing existing development work.
+- Received guidance on handling merge conflicts and pushing the updated branch.
+Documentation Guidance
+- Discussed potential README improvements to reflect the completed Phase 3 functionality.
+- Reviewed differences between the existing project documentation and the Phase 3 requirements.
+### UML Class Diagram Assistance
+- Used AI to help identify important classes, attributes, methods, and relationships within the chess project.
+- Received guidance on representing inheritance, associations, and dependencies between GUI and backend components.
+- Used AI assistance to evaluate whether the diagram communicated the architecture and satisfied the Phase 3 rubric.
+- The development team reviewed and finalized the UML diagram based on the actual project implementation.
